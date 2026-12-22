@@ -26,7 +26,7 @@ const mono='"Carta Mono","Carta Sym",monospace',serif='"Carta Serif","Liberation
 if(document.fonts)['12px','bold 12px'].forEach(w=>document.fonts.load(w+' "Carta Mono"')),document.fonts.load('italic 500 40px "Carta Serif"'),document.fonts.load('12px "Carta Sym"')
 // Movimiento decorativo: se apaga si el sistema pide menos movimiento
 const calm=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)
-let hov=0,press=0,hovT=0,pressT=0,mx=0,my=0,mxT=0,myT=0
+let bursts=[],closing=null,reveal=null,hov=0,press=0,hovT=0,pressT=0,mx=0,my=0,mxT=0,myT=0
 function rose(){
  let m=document.createElement('canvas');m.width=420;m.height=420
  let a=m.getContext('2d');a.translate(210,210)
@@ -134,6 +134,11 @@ function draw(t,u){
  }
  if(bloom>0){
  c.save();c.translate(360+4*sin(t),460);c.rotate(calm?0:.015*sin(t*.8))
+ // Al tocarla la rosa late con un rebote amortiguado y brilla
+ let pop=0,shine=0
+ for(let b of bursts){let a=u-b;if(a<0||a>2)continue;pop+=.07*Math.exp(-a*5)*sin(a*16);shine+=Math.exp(-a*2.5)}
+ if(!calm)c.scale(1+pop,1+pop)
+ if(shine){c.globalAlpha=Math.min(1,shine)*.7;glow(0,0,320,'#ff3788')}
  c.globalAlpha=bloom;glow(0,0,258*(.55+.45*bloom),'#ff143a66');c.font='bold 12px '+mono
  for(let [x,y,v] of points){
  // Cada carácter se abre del centro hacia fuera con un ligero rebote
@@ -145,6 +150,13 @@ function draw(t,u){
  }
  c.restore()
  }
+ // Estallido de corazones desde la rosa
+ if(!calm)for(let b of bursts){let a=u-b;if(a<0||a>2)continue
+ for(let i=0;i<22;i++){let r=rand(i*7+b*13),ang=r*6.283,d=(110+190*rand(i+b))*out(a/1.1)
+ c.save();c.translate(360+cos(ang)*d,440+sin(ang)*d*.8+50*a*a);c.rotate(a*(rand(i+3)-.5)*4)
+ c.globalAlpha=1-out(a/2);c.font='bold '+(18+12*rand(i+9))+'px '+mono;c.fillStyle=i%3?'#ff7b91':'#ffd6e0';c.fillText('♥',0,0);c.restore()}
+ }
+ c.globalAlpha=1
  // Pétalos que caen tras florecer
  if(!calm)for(let i=0;i<9;i++){
  let a=u-7.4-i*1.1;if(a<0)continue
@@ -183,14 +195,25 @@ function onEnvelope(e){
  const w=canvas.clientWidth,h=canvas.clientHeight,s=Math.min(w/760,h/1030)
  return opened===null && Math.abs(e.offsetX-w/2)<=270*s && Math.abs(e.offsetY-h/2-5*s)<=180*s
 }
+function onRose(e){
+ const w=canvas.clientWidth,h=canvas.clientHeight,s=Math.min(w/760,h/1030),x=(e.offsetX-w/2)/s+360,y=(e.offsetY-h/2)/s+585
+ return opened!==null&&closing===null&&(performance.now()-opened)/1000>7.5&&Math.abs(x-360)<=200&&y>=220&&y<=930
+}
 canvas.onpointermove=e=>{
- let on=onEnvelope(e);canvas.style.cursor=on?'pointer':'default'
+ let on=onEnvelope(e)||onRose(e);canvas.style.cursor=on?'pointer':'default'
  if(e.pointerType==='mouse'){hovT=+on;if(!calm){mxT=e.offsetX/canvas.clientWidth*2-1;myT=e.offsetY/canvas.clientHeight*2-1}}
 }
 canvas.onpointerdown=e=>{pressT=+onEnvelope(e)}
 canvas.onpointerup=canvas.onpointercancel=()=>{pressT=0}
 canvas.onpointerleave=()=>{pressT=hovT=mxT=myT=0}
 canvas.onclick=e=>{
+ if(opened!==null){
+ let u=(performance.now()-opened)/1000
+ if(onRose(e)){bursts=[...bursts.slice(-3),u];chime([1568,2093,2637],.08);if(typeof navigator<'u'&&navigator.vibrate)navigator.vibrate(8)}
+ // Tocar fuera de la rosa, con la carta terminada, la cierra y vuelve a empezar
+ else if(closing===null&&u>9)closing=performance.now()
+ return
+ }
  if(!onEnvelope(e))return
  opened=performance.now();pressT=hovT=0
  if(typeof navigator<'u'&&navigator.vibrate)navigator.vibrate(12)
@@ -204,10 +227,10 @@ function resize(){
 }
 resize();window.addEventListener('resize',resize)
 // Campanillas al abrir: suenan en el mismo instante que la onda
-function chime(){
+function chime(notes=[1046.5,1318.5,1568,2093],vol=.14){
  const A=window.AudioContext||window.webkitAudioContext;if(!A)return
- const a=new A(),m=a.createGain();m.gain.value=.14;m.connect(a.destination)
- ;[1046.5,1318.5,1568,2093].forEach((f,i)=>{let t0=a.currentTime+.02+i*.09
+ const a=new A(),m=a.createGain();m.gain.value=vol;m.connect(a.destination)
+ ;notes.forEach((f,i)=>{let t0=a.currentTime+.02+i*.09
  for(let [mul,g] of [[1,.5],[2.76,.08]]){let o=a.createOscillator(),e=a.createGain();o.frequency.value=f*mul
  e.gain.setValueAtTime(0,t0);e.gain.linearRampToValueAtTime(g,t0+.01);e.gain.exponentialRampToValueAtTime(.0001,t0+1.9/mul)
  o.connect(e).connect(m);o.start(t0);o.stop(t0+2)}})
@@ -218,6 +241,11 @@ function frame(now){
  // Suavizado exponencial: responde rápido al presionar y sigue al ratón con inercia
  let dt=Math.min(.05,prev===null?0:(now-prev)/1000),f=k=>1-Math.exp(-dt*k);prev=now
  hov+=(hovT-hov)*f(12);press+=(pressT-press)*f(28);mx+=(mxT-mx)*f(3);my+=(myT-my)*f(3)
- draw((now-start)/1000,opened===null?-1:(now-opened)/1000);requestAnimationFrame(frame)}
+ if(closing!==null&&now-closing>=450){opened=closing=null;bursts=[];start=now-500;reveal=now}
+ draw((now-start)/1000,opened===null?-1:(now-opened)/1000)
+ // Fundido a negro al cerrar (rápido) y de vuelta al reaparecer el sobre (más lento)
+ let veil=closing!==null?out((now-closing)/450):reveal!==null?1-out((now-reveal)/700):0
+ if(veil>0){c.setTransform(1,0,0,1,0,0);c.globalAlpha=veil;c.fillStyle='#030206';c.fillRect(0,0,canvas.width,canvas.height);c.globalAlpha=1}
+ requestAnimationFrame(frame)}
 requestAnimationFrame(frame)
 </script></html>

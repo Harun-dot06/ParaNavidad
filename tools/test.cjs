@@ -14,3 +14,10 @@ for (const [width, height] of [[1366,768], [1920,1080], [2560,1080]]) {
   assert.equal(card.openedAt(), 3000)
   console.log(width, height, 'OK')
 }
+// La rosa responde al toque y, fuera de ella, la carta vuelve al sobre
+const card = createCard(1920, 1080)
+card.frame(1); card.click(); card.frame(12)
+card.click(); assert.equal(card.openedAt(), 1000)
+card.click(30, 30); card.frame(12.5)
+assert.equal(card.openedAt(), null)
+console.log('rosa y reinicio OK')

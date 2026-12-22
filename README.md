@@ -1,6 +1,6 @@
 # ParaNavidad
 
-Carta interactiva para PC y móvil hecha con HTML, CSS y JavaScript. Haz clic o toca el sobre para abrirlo: responde al pasar el ratón y al presionarlo, una onda confirma la apertura, el corazón se dispersa y una rosa dibujada con caracteres se abre desde el centro mientras caen pétalos y nieva. Al abrirla suenan unas campanillas y, al final, aparece «Feliz Navidad». Si el sistema pide reducir el movimiento, se omiten la nieve, el paralaje, los pétalos y la estrella fugaz. Recarga la página para volver a empezar.
+Carta interactiva para PC y móvil hecha con HTML, CSS y JavaScript. Haz clic o toca el sobre para abrirlo: responde al pasar el ratón y al presionarlo, una onda confirma la apertura, el corazón se dispersa y una rosa dibujada con caracteres se abre desde el centro mientras caen pétalos y nieva. Al abrirla suenan unas campanillas y, al final, aparece «Feliz Navidad». Si el sistema pide reducir el movimiento, se omiten la nieve, el paralaje, los pétalos y la estrella fugaz. Cuando termina, toca la rosa para que estalle en corazones, o toca fuera de ella para cerrar la carta y volver a verla desde el sobre.
 
 ![Sobre cerrado sobre un fondo de estrellas](media/sobre.png)
 
