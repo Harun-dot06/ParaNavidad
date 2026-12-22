@@ -1,12 +1,25 @@
 # ParaNavidad
 
-Carta interactiva para PC hecha con HTML, CSS y JavaScript. Haz clic en el sobre para abrirlo. El corazón se dispersa y aparece una rosa dibujada con caracteres. Recarga la página para volver a empezar.
+Carta interactiva para PC y móvil hecha con HTML, CSS y JavaScript. Haz clic o toca el sobre para abrirlo: responde al pasar el ratón y al presionarlo, una onda confirma la apertura, el corazón se dispersa y una rosa dibujada con caracteres se abre desde el centro mientras caen pétalos. Si el sistema pide reducir el movimiento, se omiten el paralaje, los pétalos y la estrella fugaz. Recarga la página para volver a empezar.
 
 ![Sobre cerrado sobre un fondo de estrellas](media/sobre.png)
 
 ## Abrir la carta
 
 Descarga el repositorio, extrae el ZIP y abre [index.html](index.html) en tu navegador. También puedes copiar solo ese archivo. Funciona sin conexión y no muestra botones, instrucciones ni atajos.
+
+## Publicarla con Docker o Dokploy
+
+El [Dockerfile](Dockerfile) sirve `index.html` con nginx en el puerto 80. Para probarlo en local ejecuta
+
+```sh
+docker build -t paranavidad .
+docker run --rm -p 8080:80 paranavidad
+```
+
+y abre http://localhost:8080.
+
+En Dokploy crea una aplicación, conecta este repositorio en la rama `main`, elige **Dockerfile** como tipo de compilación y despliega. Después, en **Domains**, añade tu dominio con el puerto 80 y activa HTTPS si lo necesitas.
 
 ## Personalizarla
 
