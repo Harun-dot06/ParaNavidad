@@ -1,6 +1,6 @@
 # ParaNavidad
 
-Carta interactiva para PC y móvil hecha con HTML, CSS y JavaScript. Haz clic o toca el sobre para abrirlo: responde al pasar el ratón y al presionarlo, una onda confirma la apertura, el corazón se dispersa y una rosa dibujada con caracteres se abre desde el centro mientras caen pétalos. Si el sistema pide reducir el movimiento, se omiten el paralaje, los pétalos y la estrella fugaz. Recarga la página para volver a empezar.
+Carta interactiva para PC y móvil hecha con HTML, CSS y JavaScript. Haz clic o toca el sobre para abrirlo: responde al pasar el ratón y al presionarlo, una onda confirma la apertura, el corazón se dispersa y una rosa dibujada con caracteres se abre desde el centro mientras caen pétalos y nieva. Al abrirla suenan unas campanillas y, al final, aparece «Feliz Navidad». Si el sistema pide reducir el movimiento, se omiten la nieve, el paralaje, los pétalos y la estrella fugaz. Recarga la página para volver a empezar.
 
 ![Sobre cerrado sobre un fondo de estrellas](media/sobre.png)
 
@@ -10,16 +10,15 @@ Descarga el repositorio, extrae el ZIP y abre [index.html](index.html) en tu nav
 
 ## Publicarla con Docker o Dokploy
 
-El [Dockerfile](Dockerfile) sirve `index.html` con nginx en el puerto 80. Para probarlo en local ejecuta
+El [Dockerfile](Dockerfile) sirve `index.html` con nginx en el puerto 80, junto con `media/sobre.png`, que es la imagen de la vista previa al compartir el enlace. [nginx.conf](nginx.conf) completa la URL de esa imagen con el dominio de cada petición, así que no hay que configurarlo. Para probarlo en local ejecuta
 
 ```sh
-docker build -t paranavidad .
-docker run --rm -p 8080:80 paranavidad
+docker compose up --build
 ```
 
-y abre http://localhost:8080.
+En [docker-compose.yml](docker-compose.yml) el servicio se llama `carta` y no publica puertos en el host, porque en Dokploy el tráfico entra por su proxy. Para probarlo en local añade temporalmente `ports: ["8080:80"]` al servicio y abre http://localhost:8080.
 
-En Dokploy crea una aplicación, conecta este repositorio en la rama `main`, elige **Dockerfile** como tipo de compilación y despliega. Después, en **Domains**, añade tu dominio con el puerto 80 y activa HTTPS si lo necesitas.
+En Dokploy, en una aplicación de tipo **Compose**, elige el repositorio y la rama `main` y deja la ruta `./docker-compose.yml`. Despliega y, en **Domains**, añade tu dominio con el servicio `carta` y el puerto 80. Activa HTTPS si lo necesitas.
 
 ## Personalizarla
 
@@ -51,4 +50,4 @@ npm run render
 - [test.cjs](tools/test.cjs) verifica la interacción y la ausencia de controles en tres resoluciones.
 - [render.cjs](tools/render.cjs) regenera el MP4 y las tres capturas en `media/`, reemplazando los archivos anteriores.
 
-Las fuentes dependen del sistema. Para la dedicatoria se usa Liberation Serif si está instalada, con una fuente serif como alternativa.
+Las fuentes van incrustadas en `index.html`, recortadas a los caracteres que usa la carta, para que se vea igual en cualquier dispositivo y en el render: JetBrains Mono para el dibujo, Cormorant Garamond Italic para la dedicatoria y Noto Sans Symbols 2 para ♥, ♡ y ❄. Las tres tienen licencia SIL OFL. Una dedicatoria con caracteres fuera del alfabeto latino se dibuja con una fuente serif del sistema.
