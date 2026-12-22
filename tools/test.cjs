@@ -1,0 +1,16 @@
+const assert = require('node:assert/strict')
+const { createCard, html } = require('./card.cjs')
+assert.doesNotMatch(html, /<button|<nav|<dialog|keydown|HAZ CLIC|TOCA EL CORAZÓN/i)
+for (const [width, height] of [[1366,768], [1920,1080], [2560,1080]]) {
+  const card = createCard(width, height)
+  card.frame(3)
+  assert.equal(card.canvas.width, width)
+  card.click(10, 10)
+  assert.equal(card.openedAt(), null)
+  card.click()
+  assert.equal(card.openedAt(), 3000)
+  card.frame(13)
+  card.click()
+  assert.equal(card.openedAt(), 3000)
+  console.log(width, height, 'OK')
+}
