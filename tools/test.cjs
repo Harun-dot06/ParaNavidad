@@ -14,10 +14,21 @@ for (const [width, height] of [[1366,768], [1920,1080], [2560,1080]]) {
   assert.equal(card.openedAt(), 3000)
   console.log(width, height, 'OK')
 }
-// La rosa responde al toque y, fuera de ella, la carta vuelve al sobre
+// La rosa responde al toque y, fuera de ella, el regalo se vuelve a envolver
 const card = createCard(1920, 1080)
 card.frame(1); card.click(); card.frame(12)
 card.click(); assert.equal(card.openedAt(), 1000)
 card.click(30, 30); card.frame(12.5)
 assert.equal(card.openedAt(), null)
 console.log('rosa y reinicio OK')
+for (const [w,h] of [[390,844],[1920,1080]]) {
+  const gift = createCard(w,h)
+  const s = Math.min(w/760,h/1030)
+  gift.frame(3)
+  gift.click(w/2 + 220*s, h/2 - 230*s)
+  assert.equal(gift.openedAt(), null)
+  gift.click(w/2 + 118*s, h/2 - 247*s)
+  assert.equal(gift.openedAt(), 3000)
+  gift.frame(5)
+  console.log(w,h,'lazo OK')
+}
